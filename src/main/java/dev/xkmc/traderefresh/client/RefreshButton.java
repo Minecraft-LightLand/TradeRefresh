@@ -10,6 +10,8 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.inventory.MerchantMenu;
 import net.neoforged.fml.ModList;
 
 public class RefreshButton extends Button {
@@ -45,6 +47,10 @@ public class RefreshButton extends Button {
 		return parent.getGuiTop() + 4;
 	}
 
+	static boolean isWanderingTrader(MerchantMenu menu) {
+		return menu.trader instanceof WanderingTrader;
+	}
+
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		if (this.active && this.isMouseOver(mouseX, mouseY)) {
@@ -69,6 +75,11 @@ public class RefreshButton extends Button {
 		if (this.active) {
 			Component tooltip = Component.translatable("traderefresh.button.tooltip",
 					Keys.REFRESH.map.getTranslatedKeyMessage());
+			if (isWanderingTrader(parent.getMenu())) {
+				tooltip = tooltip.copy().append("\n")
+						.append(Component.translatable("traderefresh.button.tooltip.wandering_trader")
+								.withStyle(ChatFormatting.GRAY));
+			}
 			String recipeViewerName = getRecipeViewerName();
 			if (recipeViewerName != null) {
 				tooltip = tooltip.copy().append("\n")

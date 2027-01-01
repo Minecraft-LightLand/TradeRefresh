@@ -38,6 +38,7 @@ public class TRConfig {
 
 		public final ModConfigSpec.BooleanValue alwaysAllowRefresh;
 		public final ModConfigSpec.BooleanValue allowEmeraldBlockForceRestock;
+		public final ModConfigSpec.BooleanValue allowWanderingTraderRefresh;
 
 		Server(ModConfigSpec.Builder builder) {
 			alwaysAllowRefresh = builder.comment("Always allow refreshing trade.")
@@ -45,6 +46,9 @@ public class TRConfig {
 					.define("alwaysAllowRefresh", false);
 			allowEmeraldBlockForceRestock = builder.comment("Allow player to use emerald block to force restock")
 					.define("allowEmeraldBlockForceRestock", true);
+			allowWanderingTraderRefresh = builder.comment("Allow refreshing wandering trader trades.")
+					.comment("All trades will be rerolled. The refresh button is hidden when disabled.")
+					.define("allowWanderingTraderRefresh", false);
 		}
 
 	}

@@ -4,6 +4,7 @@ import dev.xkmc.l2serial.network.SerialPacketBase;
 import dev.xkmc.l2serial.serialization.marker.SerialClass;
 import dev.xkmc.traderefresh.init.TRConfig;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantMenu;
 
@@ -13,6 +14,10 @@ public record RefreshToServer() implements SerialPacketBase<RefreshToServer> {
 	@Override
 	public void handle(Player player) {
 		if (!(player.containerMenu instanceof MerchantMenu gui)) return;
+		if (gui.trader instanceof WanderingTrader trader) {
+			refreshWanderingTrader(player, trader);
+			return;
+		}
 		if (!(gui.trader instanceof Villager villager)) return;
 		if (TRConfig.SERVER.alwaysAllowRefresh.get()) {
 			player.doCloseContainer();
@@ -28,6 +33,15 @@ public record RefreshToServer() implements SerialPacketBase<RefreshToServer> {
 			villager.setOffers(null);
 			villager.startTrading(player);
 		}
+	}
+
+	private static void refreshWanderingTrader(Player player, WanderingTrader trader) {
+		if (!TRConfig.SERVER.allowWanderingTraderRefresh.get()) return;
+		player.doCloseContainer();
+		trader.getOffers().clear();
+		trader.updateTrades();
+		trader.setTradingPlayer(player);
+		trader.openTradingScreen(player, trader.getDisplayName(), 1);
 	}
 
 }
