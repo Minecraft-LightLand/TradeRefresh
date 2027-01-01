@@ -114,6 +114,7 @@ public class RefreshButton extends Button {
 
 	private static String getRecipeViewerName() {
 		if (ModList.get().isLoaded("jei")) return "JEI";
+		if (ModList.get().isLoaded("roughlyenoughitems")) return "REI";
 		return null;
 	}
 

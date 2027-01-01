@@ -163,16 +163,22 @@ sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
 repositories {
-
     mavenLocal()
 
+    maven {
+        name 'blamejared'
+        url 'https://maven.blamejared.com'
+    }
+    maven {
+        name 'shedaniel'
+        url 'https://maven.shedaniel.me/'
+    }
+    maven {
+        name 'architectury'
+        url 'https://maven.architectury.dev/'
+    }
     flatDir {
         dirs 'libs'
-    }
-
-    maven {
-        name = "Jared"
-        url = "https://maven.blamejared.com"
     }
 }
 
@@ -182,6 +188,11 @@ dependencies {
     // JEI
     compileOnly "mezz.jei:jei-${jei_minecraft_version}-api:${jei_version}"
     runtimeOnly "mezz.jei:jei-${jei_minecraft_version}:${jei_version}"
+
+    // REI
+    compileOnly "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
+    compileOnly "dev.architectury:architectury-neoforge:${architectury_version}"
+    compileOnly "me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}"
 }
 
 
@@ -194,7 +205,8 @@ tasks.register('publishCurseForge', net.darkhax.curseforgegradle.TaskPublishCurs
     mainFile.addGameVersion("26.1", "26.1.1", "26.1.2")
     mainFile.addModLoader("NeoForge")
     mainFile.addOptional(
-            "jei")
+            "jei",
+            "roughly-enough-items")
     mainFile.releaseType = "release"
     disableVersionDetection()
 }
@@ -211,5 +223,6 @@ modrinth {
     changelog = new File('./changelog.txt').text.split("\n\n")[0]
     dependencies {
         optional.project "jei"
+        optional.project "rei"
     }
 }

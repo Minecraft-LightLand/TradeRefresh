@@ -20,6 +20,13 @@ public class RecipeViewerMenu {
 			} catch (Throwable ignored) {
 			}
 		}
+		if (ModList.get().isLoaded("roughlyenoughitems")) {
+			try {
+				ItemStack stack = ReiImpl.getHoveredStack();
+				if (!stack.isEmpty()) return stack;
+			} catch (Throwable ignored) {
+			}
+		}
 		return ItemStack.EMPTY;
 	}
 
@@ -50,6 +57,34 @@ public class RecipeViewerMenu {
 			}
 			return stack;
 		}
+	}
+
+	private static class ReiImpl {
+
+		static ItemStack getHoveredStack() {
+			var overlay = me.shedaniel.rei.api.client.REIRuntime.getInstance().getOverlay();
+			if (overlay.isEmpty()) return ItemStack.EMPTY;
+			var screenOverlay = overlay.get();
+			var focusedStack = screenOverlay.getEntryList().getFocusedStack();
+			ItemStack stack = getItemStack(focusedStack);
+			if (!stack.isEmpty()) return stack;
+			var favoritesList = screenOverlay.getFavoritesList();
+			if (favoritesList.isPresent()) {
+				focusedStack = favoritesList.get().getFocusedStack();
+				stack = getItemStack(focusedStack);
+				if (!stack.isEmpty()) return stack;
+			}
+			return ItemStack.EMPTY;
+		}
+
+		private static ItemStack getItemStack(me.shedaniel.rei.api.common.entry.EntryStack<?> focusedStack) {
+			Object value = focusedStack.getValue();
+			if (value instanceof ItemStack itemStack && !itemStack.isEmpty()) {
+				return itemStack;
+			}
+			return ItemStack.EMPTY;
+		}
+
 	}
 
 }
