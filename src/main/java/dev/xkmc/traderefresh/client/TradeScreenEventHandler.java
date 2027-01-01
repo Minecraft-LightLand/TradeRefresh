@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.MerchantMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -18,6 +19,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public class TradeScreenEventHandler {
 
 	private static int pendingRecipeViewerCheck = 0;
+	private static MerchantMenu previousMenu = null;
+	private static ItemStack pendingStack = ItemStack.EMPTY;
 
 	@SubscribeEvent
 	public static void onInventoryGuiInit(ScreenEvent.Init.Post evt) {
@@ -25,29 +28,34 @@ public class TradeScreenEventHandler {
 			evt.addListener(new RefreshButton(gui));
 	}
 
-	private static MerchantMenu staller = null;
-
 	@SubscribeEvent
 	public static void onKeyPressed(ScreenEvent.KeyPressed.Pre evt) {
 		if (evt.getScreen() instanceof MerchantScreen gui) {
 			if (Keys.REFRESH.map.matches(evt.getKeyCode(), evt.getScanCode())) {
-				if (staller == gui.getMenu()) return;
-				if (RefreshButton.isWanderingTrader(gui.getMenu())
-						&& !TRConfig.COMMON.allowWanderingTraderRefresh.get()) {
-					return;
-				}
-				if (RecipeViewerMenu.anythingMatched(gui.getMenu())) {
-					return;
-				}
-				if (!TRConfig.COMMON.alwaysAllowRefresh.get() && gui.getMenu().getTraderXp() > 0) {
-					return;
-				}
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-				staller = gui.getMenu();
-				TradeRefresh.HANDLER.toServer(new RefreshToServer());
-				pendingRecipeViewerCheck = 20;
+				tryRefresh(gui, true);
 			}
 		}
+	}
+
+	private static void tryRefresh(MerchantScreen gui, boolean playSound) {
+		if (pendingRecipeViewerCheck > 0) return;
+		if (RefreshButton.isWanderingTrader(gui.getMenu())
+				&& !TRConfig.COMMON.allowWanderingTraderRefresh.get()) {
+			return;
+		}
+		if (RecipeViewerMenu.anythingMatched(gui.getMenu())) {
+			return;
+		}
+		if (!TRConfig.COMMON.alwaysAllowRefresh.get() && gui.getMenu().getTraderXp() > 0) {
+			return;
+		}
+		if (playSound) {
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+		}
+		previousMenu = gui.getMenu();
+		pendingStack = RecipeViewerMenu.getHoveredStack().copy();
+		pendingRecipeViewerCheck = 40;
+		TradeRefresh.HANDLER.toServer(new RefreshToServer());
 	}
 
 	@SubscribeEvent
@@ -55,13 +63,23 @@ public class TradeScreenEventHandler {
 		if (evt.phase != TickEvent.Phase.END) return;
 		if (pendingRecipeViewerCheck <= 0) return;
 		pendingRecipeViewerCheck--;
-		if (Minecraft.getInstance().screen instanceof MerchantScreen gui) {
-			if (staller == gui.getMenu()) return;
-			if (RecipeViewerMenu.anythingMatched(gui.getMenu())) {
-				pendingRecipeViewerCheck = 0;
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1.0F));
-			}
+		if (pendingRecipeViewerCheck == 0) {
+			clearPendingCheck();
+			return;
 		}
+		if (!(Minecraft.getInstance().screen instanceof MerchantScreen gui)) return;
+		MerchantMenu menu = gui.getMenu();
+		if (menu == previousMenu || menu.getOffers().isEmpty()) return;
+		if (!pendingStack.isEmpty() && RecipeViewerMenu.matchesOffers(menu, pendingStack)) {
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1.0F));
+		}
+		clearPendingCheck();
+	}
+
+	private static void clearPendingCheck() {
+		pendingRecipeViewerCheck = 0;
+		previousMenu = null;
+		pendingStack = ItemStack.EMPTY;
 	}
 
 	@SubscribeEvent
@@ -72,7 +90,7 @@ public class TradeScreenEventHandler {
 		if (hovered == RefreshButton.staticPressed
 				&& RefreshButton.staticPressed.active
 				&& RefreshButton.staticPressed.visible) {
-			TradeRefresh.HANDLER.toServer(new RefreshToServer());
+			tryRefresh((MerchantScreen) evt.getScreen(), false);
 		}
 		RefreshButton.staticPressed = null;
 	}
