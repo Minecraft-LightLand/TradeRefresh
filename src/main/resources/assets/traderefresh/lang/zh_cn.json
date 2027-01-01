@@ -7,6 +7,7 @@
   "traderefresh.tradable.false": "交易禁用",
   "traderefresh.button.narration": "刷新交易",
   "traderefresh.button.tooltip": "刷新交易（%s）",
+  "traderefresh.button.tooltip.wandering_trader": "流浪商人的全部交易将重新随机",
   "traderefresh.button.disabled": "已交易，不可刷新",
   "traderefresh.tooltip_recipe_viewer": "鼠标指向%s中的物品刷新时，若交易列表中存在该物品则不会刷新"
 }

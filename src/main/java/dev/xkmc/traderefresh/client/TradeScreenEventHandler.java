@@ -32,6 +32,10 @@ public class TradeScreenEventHandler {
 		if (evt.getScreen() instanceof MerchantScreen gui) {
 			if (Keys.REFRESH.map.matches(evt.getKeyCode(), evt.getScanCode())) {
 				if (staller == gui.getMenu()) return;
+				if (RefreshButton.isWanderingTrader(gui.getMenu())
+						&& !TRConfig.COMMON.allowWanderingTraderRefresh.get()) {
+					return;
+				}
 				if (RecipeViewerMenu.anythingMatched(gui.getMenu())) {
 					return;
 				}
@@ -65,7 +69,9 @@ public class TradeScreenEventHandler {
 		if (!(evt.getScreen() instanceof MerchantScreen)) return;
 		if (RefreshButton.staticPressed == null) return;
 		GuiEventListener hovered = findHovered(evt.getScreen(), evt.getMouseX(), evt.getMouseY());
-		if (hovered == RefreshButton.staticPressed && RefreshButton.staticPressed.active) {
+		if (hovered == RefreshButton.staticPressed
+				&& RefreshButton.staticPressed.active
+				&& RefreshButton.staticPressed.visible) {
 			TradeRefresh.HANDLER.toServer(new RefreshToServer());
 		}
 		RefreshButton.staticPressed = null;
@@ -75,7 +81,7 @@ public class TradeScreenEventHandler {
 	public static void onMouseClicked(ScreenEvent.MouseButtonPressed.Post evt) {
 		if (!(evt.getScreen() instanceof MerchantScreen)) return;
 		GuiEventListener hovered = findHovered(evt.getScreen(), evt.getMouseX(), evt.getMouseY());
-		if (hovered instanceof RefreshButton btn && btn.active) {
+		if (hovered instanceof RefreshButton btn && btn.active && btn.visible) {
 			RefreshButton.staticPressed = btn;
 		}
 	}

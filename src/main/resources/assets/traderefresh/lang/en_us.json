@@ -7,6 +7,7 @@
   "traderefresh.tradable.false": "Invalid in Villager Trade",
   "traderefresh.button.narration": "Refresh Trade",
   "traderefresh.button.tooltip": "Refresh Trades (%s)",
+  "traderefresh.button.tooltip.wandering_trader": "All wandering trader trades will be rerolled",
   "traderefresh.button.disabled": "Traded, cannot refresh",
   "traderefresh.tooltip_recipe_viewer": "When refreshing while hovering over an item in %s, trades containing that item will not be refreshed"
 }

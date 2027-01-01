@@ -34,6 +34,7 @@ public class TRConfig {
 
 		public final ForgeConfigSpec.BooleanValue alwaysAllowRefresh;
 		public final ForgeConfigSpec.BooleanValue allowEmeraldBlockForceRestock;
+		public final ForgeConfigSpec.BooleanValue allowWanderingTraderRefresh;
 
 		public final ForgeConfigSpec.BooleanValue banAllTradeEnchantmentsByDefault;
 		public final ForgeConfigSpec.ConfigValue<List<String>> tradeNamespaceBlacklist;
@@ -52,6 +53,9 @@ public class TRConfig {
 					.define("alwaysAllowRefresh", false);
 			allowEmeraldBlockForceRestock = builder.comment("Allow player to use emerald block to force restock")
 					.define("allowEmeraldBlockForceRestock", true);
+			allowWanderingTraderRefresh = builder.comment("Allow refreshing wandering trader trades.")
+					.comment("All trades will be rerolled. The refresh button is hidden when disabled.")
+					.define("allowWanderingTraderRefresh", false);
 
 			banAllTradeEnchantmentsByDefault = builder.define("banAllTradeEnchantmentsByDefault", false);
 			tradeNamespaceBlacklist = builder.define("tradeNamespaceBlacklist", new ArrayList<>(List.of()));

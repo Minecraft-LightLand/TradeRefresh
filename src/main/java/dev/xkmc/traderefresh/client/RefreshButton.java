@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraftforge.fml.ModList;
 
 public class RefreshButton extends Button {
@@ -46,6 +47,22 @@ public class RefreshButton extends Button {
 		return parent.getGuiTop() + 4;
 	}
 
+	static boolean isWanderingTrader(MerchantMenu menu) {
+		return !menu.showProgressBar() && !menu.canRestock();
+	}
+
+	@Override
+	public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+		this.visible = !isWanderingTrader(parent.getMenu())
+				|| TRConfig.COMMON.allowWanderingTraderRefresh.get();
+		if (!this.visible) {
+			this.active = false;
+			if (staticPressed == this) staticPressed = null;
+			return;
+		}
+		super.render(g, mouseX, mouseY, partialTick);
+	}
+
 	@Override
 	public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
 		this.active = TRConfig.COMMON.alwaysAllowRefresh.get() || parent.getMenu().getTraderXp() == 0;
@@ -55,6 +72,11 @@ public class RefreshButton extends Button {
 		if (this.active) {
 			Component tooltip = Component.translatable("traderefresh.button.tooltip",
 					Keys.REFRESH.map.getTranslatedKeyMessage());
+			if (isWanderingTrader(parent.getMenu())) {
+				tooltip = tooltip.copy().append("\n")
+						.append(Component.translatable("traderefresh.button.tooltip.wandering_trader")
+								.withStyle(ChatFormatting.GRAY));
+			}
 			String recipeViewerName = getRecipeViewerName();
 			if (recipeViewerName != null) {
 				tooltip = tooltip.copy().append("\n")
