@@ -8,28 +8,36 @@ import net.neoforged.fml.ModList;
 public class RecipeViewerMenu {
 
 	public static boolean anythingMatched(MerchantMenu menu) {
+		ItemStack stack = getHoveredStack();
+		return !stack.isEmpty() && matchesOffers(menu, stack);
+	}
+
+	public static ItemStack getHoveredStack() {
 		if (ModList.get().isLoaded("jei")) {
 			try {
-				if (JeiImpl.anythingMatched(menu)) return true;
+				ItemStack stack = JeiImpl.getHoveredStack();
+				if (!stack.isEmpty()) return stack;
 			} catch (Throwable ignored) {
 			}
 		}
 		if (ModList.get().isLoaded("emi")) {
 			try {
-				if (EmiImpl.anythingMatched(menu)) return true;
+				ItemStack stack = EmiImpl.getHoveredStack();
+				if (!stack.isEmpty()) return stack;
 			} catch (Throwable ignored) {
 			}
 		}
 		if (ModList.get().isLoaded("roughlyenoughitems")) {
 			try {
-				if (ReiImpl.anythingMatched(menu)) return true;
+				ItemStack stack = ReiImpl.getHoveredStack();
+				if (!stack.isEmpty()) return stack;
 			} catch (Throwable ignored) {
 			}
 		}
-		return false;
+		return ItemStack.EMPTY;
 	}
 
-	static boolean matchesOffers(MerchantMenu menu, ItemStack stack) {
+	public static boolean matchesOffers(MerchantMenu menu, ItemStack stack) {
 		for (MerchantOffer e : menu.trader.getOffers()) {
 			if (matchItem(e.getResult(), stack)) return true;
 			if (matchItem(e.getCostA(), stack)) return true;
@@ -45,55 +53,57 @@ public class RecipeViewerMenu {
 
 	private static class JeiImpl {
 
-		static boolean anythingMatched(MerchantMenu menu) {
+		static ItemStack getHoveredStack() {
 			var runtime = MyJeiPlugin.getRuntime();
-			if (runtime == null) return false;
+			if (runtime == null) return ItemStack.EMPTY;
 			var stack = runtime.getBookmarkOverlay().getItemStackUnderMouse();
 			if (stack == null || stack.isEmpty()) {
 				stack = runtime.getIngredientListOverlay().getIngredientUnderMouse(
 						mezz.jei.api.constants.VanillaTypes.ITEM_STACK);
-				if (stack == null || stack.isEmpty()) return false;
+				if (stack == null || stack.isEmpty()) return ItemStack.EMPTY;
 			}
-			return matchesOffers(menu, stack);
+			return stack;
 		}
 	}
 
 	private static class EmiImpl {
 
-		static boolean anythingMatched(MerchantMenu menu) {
+		static ItemStack getHoveredStack() {
 			var interaction = dev.emi.emi.api.EmiApi.getHoveredStack(true);
-			if (interaction == null || interaction.isEmpty()) return false;
+			if (interaction == null || interaction.isEmpty()) return ItemStack.EMPTY;
 			var emiIngredient = interaction.getStack();
-			if (emiIngredient == null || emiIngredient.isEmpty()) return false;
+			if (emiIngredient == null || emiIngredient.isEmpty()) return ItemStack.EMPTY;
 			var stacks = emiIngredient.getEmiStacks();
-			if (stacks.isEmpty()) return false;
+			if (stacks.isEmpty()) return ItemStack.EMPTY;
 			ItemStack stack = stacks.get(0).getItemStack();
-			if (stack == null || stack.isEmpty()) return false;
-			return matchesOffers(menu, stack);
+			return stack == null ? ItemStack.EMPTY : stack;
 		}
 	}
 
 	private static class ReiImpl {
 
-		static boolean anythingMatched(MerchantMenu menu) {
+		static ItemStack getHoveredStack() {
 			var overlay = me.shedaniel.rei.api.client.REIRuntime.getInstance().getOverlay();
-			if (overlay.isEmpty()) return false;
+			if (overlay.isEmpty()) return ItemStack.EMPTY;
 			var screenOverlay = overlay.get();
 			var focusedStack = screenOverlay.getEntryList().getFocusedStack();
-			if (!focusedStack.isEmpty() && checkStack(menu, focusedStack)) return true;
+			ItemStack stack = getItemStack(focusedStack);
+			if (!stack.isEmpty()) return stack;
 			var favoritesList = screenOverlay.getFavoritesList();
 			if (favoritesList.isPresent()) {
 				focusedStack = favoritesList.get().getFocusedStack();
-				if (!focusedStack.isEmpty() && checkStack(menu, focusedStack)) return true;
+				stack = getItemStack(focusedStack);
+				if (!stack.isEmpty()) return stack;
 			}
-			return false;
+			return ItemStack.EMPTY;
 		}
-		private static boolean checkStack(MerchantMenu menu, me.shedaniel.rei.api.common.entry.EntryStack<?> focusedStack) {
+
+		private static ItemStack getItemStack(me.shedaniel.rei.api.common.entry.EntryStack<?> focusedStack) {
 			Object value = focusedStack.getValue();
 			if (value instanceof ItemStack itemStack && !itemStack.isEmpty()) {
-				return matchesOffers(menu, itemStack);
+				return itemStack;
 			}
-			return false;
+			return ItemStack.EMPTY;
 		}
 
 	}

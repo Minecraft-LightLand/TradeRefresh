@@ -10,7 +10,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.neoforged.fml.ModList;
 
@@ -31,6 +30,7 @@ public class RefreshButton extends Button {
 				b -> {},
 				DEFAULT_NARRATION);
 		this.parent = parent;
+		this.visible = false;
 	}
 
 	private static int getButtonX(MerchantScreen parent) {
@@ -48,12 +48,18 @@ public class RefreshButton extends Button {
 	}
 
 	static boolean isWanderingTrader(MerchantMenu menu) {
-		return menu.trader instanceof WanderingTrader;
+		return !menu.getOffers().isEmpty() && !menu.showProgressBar() && !menu.canRestock();
+	}
+
+	void updateVisibility() {
+		MerchantMenu menu = parent.getMenu();
+		this.visible = !menu.getOffers().isEmpty() && (!isWanderingTrader(menu)
+				|| TRConfig.SERVER.allowWanderingTraderRefresh.get());
 	}
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		if (this.active && this.isMouseOver(mouseX, mouseY)) {
+		if (this.visible && this.active && this.isMouseOver(mouseX, mouseY)) {
 			pressed = true;
 		}
 		return super.mouseClicked(mouseX, mouseY, button);
@@ -61,7 +67,7 @@ public class RefreshButton extends Button {
 
 	@Override
 	public boolean mouseReleased(double mouseX, double mouseY, int button) {
-		if (this.isHovered() && this.active) {
+		if (this.visible && this.isHovered() && this.active) {
 			TradeScreenEventHandler.tryRefresh(parent, false);
 		}
 		pressed = false;
