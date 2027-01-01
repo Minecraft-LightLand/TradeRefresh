@@ -8,16 +8,22 @@ import net.neoforged.fml.ModList;
 public class RecipeViewerMenu {
 
 	public static boolean anythingMatched(MerchantMenu menu) {
+		ItemStack stack = getHoveredStack();
+		return !stack.isEmpty() && matchesOffers(menu, stack);
+	}
+
+	public static ItemStack getHoveredStack() {
 		if (ModList.get().isLoaded("jei")) {
 			try {
-				if (JeiImpl.anythingMatched(menu)) return true;
+				ItemStack stack = JeiImpl.getHoveredStack();
+				if (!stack.isEmpty()) return stack;
 			} catch (Throwable ignored) {
 			}
 		}
-		return false;
+		return ItemStack.EMPTY;
 	}
 
-	static boolean matchesOffers(MerchantMenu menu, ItemStack stack) {
+	public static boolean matchesOffers(MerchantMenu menu, ItemStack stack) {
 		for (MerchantOffer e : menu.trader.getOffers()) {
 			if (matchItem(e.getResult(), stack)) return true;
 			if (matchItem(e.getCostA(), stack)) return true;
@@ -33,18 +39,17 @@ public class RecipeViewerMenu {
 
 	private static class JeiImpl {
 
-		static boolean anythingMatched(MerchantMenu menu) {
+		static ItemStack getHoveredStack() {
 			var runtime = MyJeiPlugin.getRuntime();
-			if (runtime == null) return false;
+			if (runtime == null) return ItemStack.EMPTY;
 			var stack = runtime.getBookmarkOverlay().getItemStackUnderMouse();
 			if (stack == null || stack.isEmpty()) {
 				stack = runtime.getIngredientListOverlay().getIngredientUnderMouse(
 						mezz.jei.api.constants.VanillaTypes.ITEM_STACK);
-				if (stack == null || stack.isEmpty()) return false;
+				if (stack == null || stack.isEmpty()) return ItemStack.EMPTY;
 			}
-			return matchesOffers(menu, stack);
+			return stack;
 		}
-
 	}
 
 }
