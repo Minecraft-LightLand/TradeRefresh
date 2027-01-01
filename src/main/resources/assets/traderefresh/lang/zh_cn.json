@@ -7,6 +7,7 @@
   "traderefresh.tradable.false": "交易禁用",
   "traderefresh.button.narration": "刷新交易",
   "traderefresh.button.tooltip": "刷新交易（%s）",
+  "traderefresh.button.tooltip.wandering_trader": "流浪商人的全部交易将重新随机",
   "traderefresh.button.disabled": "已交易，不可刷新",
   "traderefresh.tooltip_recipe_viewer": "鼠标指向%s中的物品刷新时，若交易列表中存在该物品则不会刷新",
   "traderefresh.configuration.title": "交易刷新 - 配置",
@@ -20,6 +21,8 @@
   "traderefresh.configuration.alwaysAllowRefresh.tooltip": "始终允许刷新交易。仅刷新当前村民等级添加的交易。",
   "traderefresh.configuration.allowEmeraldBlockForceRestock": "允许绿宝石块强制补货",
   "traderefresh.configuration.allowEmeraldBlockForceRestock.tooltip": "允许玩家使用绿宝石块强制补货。",
+  "traderefresh.configuration.allowWanderingTraderRefresh": "允许刷新流浪商人交易",
+  "traderefresh.configuration.allowWanderingTraderRefresh.tooltip": "允许刷新流浪商人的交易，全部交易都会重新随机。关闭时不显示刷新按钮。",
   "traderefresh.configuration.enum.buttonSide.LEFT": "左侧",
   "traderefresh.configuration.enum.buttonSide.RIGHT": "右侧"
 }

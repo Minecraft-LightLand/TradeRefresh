@@ -24,8 +24,11 @@ public class TradeScreenEventHandler {
 
 	@SubscribeEvent
 	public static void onInventoryGuiInit(ScreenEvent.Init.Post evt) {
-		if (evt.getScreen() instanceof MerchantScreen gui)
+		if (evt.getScreen() instanceof MerchantScreen gui
+				&& (!RefreshButton.isWanderingTrader(gui.getMenu())
+				|| TRConfig.SERVER.allowWanderingTraderRefresh.get())) {
 			evt.addListener(new RefreshButton(gui));
+		}
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGH)
@@ -41,6 +44,10 @@ public class TradeScreenEventHandler {
 
 	public static void tryRefresh(MerchantScreen gui, boolean playSound) {
 		if (staller == gui.getMenu()) return;
+		if (RefreshButton.isWanderingTrader(gui.getMenu())
+				&& !TRConfig.SERVER.allowWanderingTraderRefresh.get()) {
+			return;
+		}
 		if (RecipeViewerMenu.anythingMatched(gui.getMenu())) {
 			return;
 		}

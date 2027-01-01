@@ -7,6 +7,7 @@
   "traderefresh.tradable.false": "Invalid in Villager Trade",
   "traderefresh.button.narration": "Refresh Trade",
   "traderefresh.button.tooltip": "Refresh Trades (%s)",
+  "traderefresh.button.tooltip.wandering_trader": "All wandering trader trades will be rerolled",
   "traderefresh.button.disabled": "Traded, cannot refresh",
   "traderefresh.tooltip_recipe_viewer": "When refreshing while hovering over an item in %s, trades containing that item will not be refreshed",
   "traderefresh.configuration.title": "Trade Refresh Configuration",
@@ -20,6 +21,8 @@
   "traderefresh.configuration.alwaysAllowRefresh.tooltip": "Always allow refreshing trade. Only trades added at current villager level will be refreshed.",
   "traderefresh.configuration.allowEmeraldBlockForceRestock": "Allow Emerald Block Force Restock",
   "traderefresh.configuration.allowEmeraldBlockForceRestock.tooltip": "Allow player to use emerald block to force restock.",
+  "traderefresh.configuration.allowWanderingTraderRefresh": "Allow Wandering Trader Refresh",
+  "traderefresh.configuration.allowWanderingTraderRefresh.tooltip": "Allow refreshing wandering trader trades. All trades will be rerolled. The refresh button is hidden when disabled.",
   "traderefresh.configuration.enum.buttonSide.LEFT": "Left",
   "traderefresh.configuration.enum.buttonSide.RIGHT": "Right"
 }
